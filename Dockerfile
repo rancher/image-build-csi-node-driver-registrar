@@ -7,9 +7,8 @@ FROM --platform=$BUILDPLATFORM rancher/mirrored-tonistiigi-xx:1.6.1 AS xx
 FROM --platform=$BUILDPLATFORM ${GO_IMAGE} AS builder
 # copy xx scripts to the build stage
 COPY --from=xx / /
-RUN apk add --no-cache file make git clang lld
+RUN apk add --no-cache file git
 ARG TARGETPLATFORM
-RUN set -x && xx-apk --no-cache add musl-dev gcc lld
 
 ARG PKG=github.com/kubernetes-csi/node-driver-registrar
 ARG TAG
@@ -23,11 +22,10 @@ RUN go-mod-replacer -local ./go-mod-overrides
 # cross-compilation setup
 ARG TARGETARCH
 RUN xx-go --wrap && \
+    GO_LDFLAGS="-s" GOFIPS140=v1.26.0 \
     go-build-static.sh -gcflags=-trimpath=${GOPATH}/src -o "/usr/local/bin/csi-node-driver-registrar" ./cmd/csi-node-driver-registrar
 RUN xx-verify --static /usr/local/bin/csi-node-driver-registrar
-RUN if [ "$(xx-info arch)" = "amd64" ]; then \
-        go-assert-boring.sh /usr/local/bin/csi-node-driver-registrar; \
-    fi
+RUN go-assert-fips.sh /usr/local/bin/csi-node-driver-registrar
 
 # CSI Node Driver Registrar Sidecar
 FROM ${BCI_IMAGE} AS csi-node-driver-registrar

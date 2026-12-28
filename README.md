@@ -4,8 +4,7 @@ This repo builds hardened, statically-linked Go binaries from
 [kubernetes-csi/node-driver-registrar](https://github.com/kubernetes-csi/node-driver-registrar) and packages them in a minimal
 SLE BCI ([bci-nano](https://registry.suse.com/repositories/bci-bci-nano-16-0)) based image.
 
-Binaries are compiled against [`rancher/hardened-build-base`](https://github.com/rancher/image-build-base),
-which provides the latest supported Go toolchain (FIPS/BoringCrypto-enabled on amd64).
+Binaries are compiled against [`rancher/hardened-build-base`](https://github.com/rancher/image-build-base), using the Go native FIPS 140-3 cryptographic module snapshot `v1.26.0`.
 
 ## Images produced
 
